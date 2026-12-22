@@ -1,0 +1,335 @@
+{
+  "$schema": "https://raw.githubusercontent.com/digirati-co-uk/headless-static-site/77641ded5eae929f8e58b35e932f7d80a3f3067a/schemas/iiif-hss.store.schema.json",
+  "run": [
+    "extract-runtime-hints",
+    "extract-label-string",
+    "extract-thumbnail",
+    "extract-collection-thumbnail",
+    "extract-remote-source",
+    "extract-slug-source"
+  ],
+  "type": "iiif-remote",
+  "saveManifests": false,
+  "urls": [
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57164/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57269/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57395/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57342/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57443/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57481/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57529/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57540/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57575/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57671/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3242/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3219/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3164/3.0",
+    "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3133/3.0"
+  ],
+  "validation": {
+    "strict": true,
+    "requireSlugTemplate": true
+  },
+  "discovery": {
+    "maxResources": 10000,
+    "maxCollectionPages": 1000,
+    "maxChildren": 10000
+  },
+  "slugTemplate": {
+    "type": "Manifest",
+    "domain": "torf2.llyfrgell.cymru",
+    "prefix": "/s/default/madoc/api/manifests/",
+    "suffix": "/export/3.0",
+    "addedPrefix": "madoc-test/torf2.llyfrgell.cymru/"
+  },
+  "config": {
+    "foundry": {
+      "resources": [
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57164/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57164/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Album of sketches of Welsh and border scenery electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1246010/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:46.566Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57164",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57269/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57269/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Sketches in Wales electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1246382/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.396Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57269",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57395/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57395/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Sketches in Wales electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1207888/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.143Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57395",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57342/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57342/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Sketches in Wales electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1212265/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.127Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57342",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57443/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57443/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Album of watercolour views in Wales electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1205447/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.134Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57443",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57481/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57481/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Tour in north and south Wales electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1202763/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.899Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57481",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57529/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57529/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Seven views in Caernarvonshire, Denbigh and Anglesey electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1202461/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.403Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57529",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57540/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57540/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Drawing book electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1202631/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.537Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57540",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57575/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57575/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Book of sepia wash views in north Wales electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1211485/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:48.486Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57575",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/57671/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/57671/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Original sketches of north Wales electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1210669/full/256,/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.703Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/57671",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3242/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/3242/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Pictorial dictionary electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1238147/full/255,255/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.825Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/3242",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3219/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/3219/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "[A set of drawings of views in Cardiganshire] electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1238000/full/119,135/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:47.953Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/3219",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3164/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/3164/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "A volume of pencil drawings electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1203334/full/253,217/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:48.498Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/3164",
+          "slugError": null,
+          "discovered": []
+        },
+        {
+          "url": "https://torf2.llyfrgell.cymru/s/default/madoc/api/projects/nlw-drawing-volumes/export/manifest/3133/3.0",
+          "id": "https://torf2.llyfrgell.cymru/s/default/madoc/api/manifests/3133/export/3.0",
+          "type": "Manifest",
+          "label": {
+            "none": [
+              "Drawing book electronic version"
+            ]
+          },
+          "thumbnail": [
+            {
+              "id": "https://damsssl.llgc.org.uk/iiif/2.0/image/1206618/full/191,143/0/default.jpg"
+            }
+          ],
+          "checkedAt": "2026-12-22T13:38:48.391Z",
+          "detectionError": null,
+          "slug": "manifests/madoc-test/torf2.llyfrgell.cymru/3133",
+          "slugError": null,
+          "discovered": []
+        }
+      ],
+      "ruleModes": {
+        "Manifest|torf2.llyfrgell.cymru": "automatic"
+      },
+      "slugChanges": []
+    }
+  }
+}
