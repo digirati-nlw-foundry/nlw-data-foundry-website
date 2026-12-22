@@ -1,0 +1,27 @@
+---
+import type { SiteDataCardFile } from "../lib/data-cards";
+import { contentTypeLabel, formatBytes } from "../lib/file-utils";
+import type { Locale } from "../lib/i18n";
+
+interface Props {
+  file: SiteDataCardFile;
+  locale: Locale;
+}
+
+const { file, locale } = Astro.props;
+const download = locale === "en" ? "Download" : "Lawrlwytho";
+const format = contentTypeLabel(file.contentType) || file.fileName.match(/\.([a-z0-9]+)$/i)?.[1].toUpperCase();
+const meta = [format, formatBytes(file.fileSizeBytes)].filter(Boolean).join(" · ");
+---
+
+<div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+  <div class="min-w-0">
+    <p class="truncate font-bold" title={file.fileName}>{file.fileName}</p>
+    {meta && <p class="text-sm text-slate-700">{meta}</p>}
+  </div>
+  {file.apiLink && (
+    <a class="btn rounded-[5px] border-[#174b50] bg-[#174b50] px-3 py-2 text-sm font-bold text-white hover:bg-[#123d40]" href={file.apiLink} aria-label={`${download} ${file.fileName}`}>
+      {download}{format && ` ${format}`}
+    </a>
+  )}
+</div>

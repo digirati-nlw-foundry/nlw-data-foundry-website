@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import ExhibitionCard from "../../components/ExhibitionCard.astro";
 import ListingCard from "../../components/ListingCard.astro";
 import SearchForm from "../../components/SearchForm.astro";
 import Layout from "../../layouts/Layout.astro";
@@ -39,67 +40,89 @@ const title = getLocalizedString(homeCopy.title, locale);
 const description = getLocalizedString(homeCopy.summary, locale);
 ---
 
-<Layout locale={locale} title={title} description={description} pageType="homepage" section="home">
-  <section class="relative bg-[url('/catalogue_search.jpg')] min-h-[50lvh] bg-cover bg-center flex items-center justify-center p-8">
-    <div class="absolute inset-0 bg-black/30" aria-hidden="true"></div>
-
-    <div class="relative z-10 bg-white rounded w-full max-w-2xl p-8 shadow-2xl">
-      <h2 class="text-2xl font-bold mb-2 text-center">{getLocalizedString(homeCopy.searchLabel, locale)}</h2>
-      <div class="mb-4">
-        <SearchForm locale={locale} variant="hero" />
+<Layout locale={locale} title={title} description={description} pageType="homepage" section="home" bleed>
+  <section class="flex min-h-[300px] items-center bg-[url('/catalogue_search.jpg')] bg-cover bg-center py-6">
+    <div class="home-banner-band w-full text-white">
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-3.5 px-4 sm:px-6 lg:px-4">
+        <h1 class="text-4xl font-bold leading-[1.15] sm:text-5xl">{getLocalizedString(homeCopy.bannerHeading, locale)}</h1>
+        <p class="max-w-[760px] text-lg leading-[1.4] sm:text-[22px]">{getLocalizedString(homeCopy.bannerSummary, locale)}</p>
       </div>
     </div>
   </section>
 
-  <div class="site-width">
-    <section class="py-8 px-4 flex flex-col gap-6">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-bold mt-1">{getLocalizedString(homeCopy.featuredDatasets, locale)}</h2>
-        <a class="inline-flex items-center px-4 py-2 border border-gray-400 rounded text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors" href={`/${locale}/data`}>
+  <section class="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 pt-12 pb-[26px]" aria-labelledby="home-search-heading">
+    <h2 id="home-search-heading" class="text-3xl font-bold leading-[1.35] text-[#202629] sm:text-4xl">{getLocalizedString(homeCopy.searchLabel, locale)}</h2>
+    <p class="text-lg leading-[1.35] text-[#36474c]">{getLocalizedString(homeCopy.searchSummary, locale)}</p>
+    <SearchForm locale={locale} variant="hero" />
+  </section>
+
+  <section class="bg-[#f8f7f4]" aria-labelledby="featured-datasets-heading">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-[30px] px-4 pt-8 pb-12">
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 id="featured-datasets-heading" class="text-2xl font-bold leading-8">{getLocalizedString(homeCopy.featuredDatasets, locale)}</h2>
+        <a class="rounded-sm px-4 py-2 text-sm font-bold leading-5 text-[#1b1b1b] underline underline-offset-2" href={`/${locale}/data`}>
           {locale === "en" ? "Browse all data" : "Pori'r holl ddata"}
         </a>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {
           homepageDatasets.map((entry) => (
             <ListingCard
               locale={locale}
               href={`/${locale}/data/${entry.slug}`}
               title={entry.title}
-              summary={entry.description ?? entry.title}
+              summary={{
+                en: entry.description?.en || entry.title.en,
+                cy: entry.description?.cy || entry.title.cy,
+              }}
+              coverImage={entry.coverImage?.url}
+              license={entry.license}
               eyebrow={{ en: "Dataset", cy: "Set ddata" }}
               accent={entry.accent}
               tags={entry.tags}
+              variant="dataset"
             />
           ))
         }
       </div>
-    </section>
+    </div>
+  </section>
 
-    {
-      featuredExhibitions.length > 0 && (
-        <section class="py-8 px-4 flex flex-col gap-6">
-          <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-bold mt-1">{getLocalizedString(homeCopy.featuredExhibitions, locale)}</h2>
-            <a class="inline-flex items-center px-4 py-2 border border-gray-400 rounded text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors" href={`/${locale}/exhibitions`}>
-              {locale === "en" ? "Browse all exhibitions" : "Pori'r holl arddangosfeydd"}
-            </a>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredExhibitions.map((entry) => (
-              <ListingCard
-                locale={locale}
-                href={`/${locale}/exhibitions/${entry.id}`}
-                title={entry.data.title}
-                summary={entry.data.summary}
-                eyebrow={{ en: "Exhibition", cy: "Arddangosfa" }}
-                accent={entry.data.accent}
-                tags={entry.data.tags}
-              />
-            ))}
-          </div>
-        </section>
-      )
-    }
-  </div>
+  {featuredExhibitions.length > 0 && (
+    <section class="mx-auto flex max-w-[1440px] flex-col gap-[18px] px-4 pt-3 pb-9" aria-labelledby="featured-exhibitions-heading">
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 id="featured-exhibitions-heading" class="text-[26px] font-bold leading-[1.35] text-[#25282a]">{getLocalizedString(homeCopy.featuredExhibitions, locale)}</h2>
+        <a class="rounded-[5px] px-3.5 py-2 text-sm font-bold leading-[1.35] text-[#1b1b1b] underline underline-offset-2" href={`/${locale}/exhibitions`}>
+          {locale === "en" ? "Browse all exhibitions" : "Pori'r holl arddangosfeydd"}
+        </a>
+      </div>
+      <div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
+        {featuredExhibitions.map((entry) => (
+          <ExhibitionCard entry={entry} locale={locale} />
+        ))}
+      </div>
+    </section>
+  )}
 </Layout>
+
+<style>
+  .home-banner-band {
+    min-height: 206px;
+    padding-block: 31px;
+    background: rgb(18 61 64 / 94%);
+  }
+
+  @media (min-width: 1024px) {
+    .home-banner-band {
+      /* Cover the 760px text column, its 16px inset, and any centered gutter. */
+      --banner-text-end: calc(max(0px, (100% - 1280px) / 2) + 776px);
+      background: linear-gradient(
+        90deg,
+        rgb(18 61 64 / 96%) 0%,
+        rgb(18 61 64 / 91%) max(59%, var(--banner-text-end)),
+        rgb(18 61 64 / 48%) 88%,
+        transparent 100%
+      );
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import type { Locale, LocalizedString } from "./i18n";
+import { localizedFileMatch } from "../../config/content.mjs";
 
 type DataCardEntry = CollectionEntry<"dataCards">;
 type DataCardGroup = Partial<Record<Locale, DataCardEntry>>;
@@ -7,15 +8,13 @@ type CanonicalStringField =
   | "dataset_id"
   | "license"
   | "ingested_at"
-  | "accent";
+  | "accent"
+  | "coverImage";
 type LocalizedField = "title" | "description" | "rights" | "team" | "updated";
 type LocalizedListField = "tags" | "institutions";
 type DataCardFilesField = NonNullable<DataCardEntry["data"]["files"]>;
 type DataCardFileVersions = NonNullable<DataCardFilesField["active"]>;
 type DataCardFile = DataCardFileVersions[string][number];
-
-const dataCardFilePattern =
-  /^src\/content\/data-cards\/(.+)\.(en|cy)\.(md|mdx)$/;
 
 export interface SiteDataCardFile {
   fileName: string;
@@ -37,6 +36,7 @@ export interface SiteDataCard {
   slug: string;
   title: LocalizedString;
   description: LocalizedString | undefined;
+  coverImage?: { url: string; data: string };
   datasetId: string;
   license?: string;
   ingestedAt?: string;
@@ -59,11 +59,11 @@ export interface SiteDataCard {
 }
 
 function getFileMatch(entry: DataCardEntry) {
-  const match = entry.filePath?.match(dataCardFilePattern);
+  const match = localizedFileMatch(entry.filePath, "data-cards");
 
   if (!match) {
     throw new Error(
-      `Data card "${entry.id}" must use the src/content/data-cards/**/name.en.md or name.cy.md convention.`,
+      `Data card "${entry.id}" must use the data-cards/**/name.en.md or name.cy.md convention within CONTENT_ROOT.`,
     );
   }
 
@@ -260,7 +260,14 @@ function mergeDataCardGroup(id: string, group: DataCardGroup): SiteDataCard {
 
   const slug = datasetId;
   const title = getLocalizedField(enEntry, cyEntry, "title");
-  const description = getLocalizedField(enEntry, cyEntry, "description");
+  const generatedDescription = getLocalizedField(enEntry, cyEntry, "description");
+  const englishDescription = enEntry.data.shortDescription?.trim() || generatedDescription?.en;
+  const welshDescription =
+    cyEntry?.data.shortDescription?.trim() || cyEntry?.data.description?.trim() || englishDescription;
+  const description = englishDescription || welshDescription
+    ? { en: englishDescription ?? "", cy: welshDescription ?? "" }
+    : undefined;
+  const imageData = enEntry.data.coverImage;
 
   if (!title) {
     throw new Error(
@@ -276,6 +283,7 @@ function mergeDataCardGroup(id: string, group: DataCardGroup): SiteDataCard {
     enEntry.data.ingested_at,
   );
   validateCanonicalStringOverride(cyEntry, "accent", enEntry.data.accent);
+  validateCanonicalStringOverride(cyEntry, "coverImage", imageData);
   validateCanonicalObjectOverride(cyEntry, "files", enEntry.data.files);
   validateCanonicalPrimitiveOverride(
     cyEntry,
@@ -293,6 +301,7 @@ function mergeDataCardGroup(id: string, group: DataCardGroup): SiteDataCard {
     slug,
     title,
     description,
+    coverImage: imageData ? { url: `/dataset-covers/${encodeURIComponent(slug)}.webp`, data: imageData } : undefined,
     datasetId,
     license: enEntry.data.license,
     ingestedAt: enEntry.data.ingested_at,

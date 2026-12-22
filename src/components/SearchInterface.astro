@@ -18,9 +18,20 @@ const unavailableLabel =
 const labels =
   locale === "en"
     ? {
-        heading: "Global search",
+        heading: "Search",
+        submit: "Search",
+        clearQuery: "Clear search",
+        filters: "Filters",
+        remove: "Remove filter",
+        result: "result",
+        noMatches: "No matches found",
+        recovery: "Try another search term.",
+        recoveryFiltered: "Try another search term or clear the filters to broaden your search.",
+        forQuery: "for",
+        allTags: "Show all {count} tags",
+        fewerTags: "Show fewer tags",
         summary:
-          "Search datasets, exhibitions, and support pages from one place. Results are scoped to the current site language.",
+          "Search titles, descriptions and text on published Foundry pages for datasets, exhibitions and guidance.",
         searchLabel: "Search term",
         searchPlaceholder: "Search datasets, exhibitions, and guidance",
         typeLabel: "Content type",
@@ -28,14 +39,24 @@ const labels =
         empty: "Enter a search term or choose filters to begin.",
         loading: "Loading search index...",
         unavailable: unavailableLabel,
-        noResults: "No results matched your search.",
         results: "results",
         clear: "Clear filters",
       }
     : {
-        heading: "Chwilio eang",
+        heading: "Chwilio",
+        submit: "Chwilio",
+        clearQuery: "Clirio’r chwiliad",
+        filters: "Hidlwyr",
+        remove: "Tynnu’r hidlydd",
+        result: "canlyniad",
+        noMatches: "Dim canlyniadau cyfatebol",
+        recovery: "Rhowch gynnig ar derm chwilio arall.",
+        recoveryFiltered: "Rhowch gynnig ar derm chwilio arall neu gliriwch yr hidlwyr i ehangu’r chwiliad.",
+        forQuery: "ar gyfer",
+        allTags: "Dangos pob un o’r {count} tag",
+        fewerTags: "Dangos llai o dagiau",
         summary:
-          "Chwiliwch setiau data, arddangosfeydd, a thudalennau cymorth o un lle. Mae'r canlyniadau wedi'u cyfyngu i iaith gyfredol y wefan.",
+          "Chwiliwch deitlau, disgrifiadau a thestun ar dudalennau cyhoeddedig y Ffowndri am setiau data, arddangosfeydd a chanllawiau.",
         searchLabel: "Term chwilio",
         searchPlaceholder: "Chwilio setiau data, arddangosfeydd, a chanllawiau",
         typeLabel: "Math o gynnwys",
@@ -43,76 +64,64 @@ const labels =
         empty: "Rhowch derm chwilio neu dewiswch hidlwyr i ddechrau.",
         loading: "Wrthi'n llwytho'r mynegai chwilio...",
         unavailable: unavailableLabel,
-        noResults: "Ni chafwyd canlyniadau.",
         results: "canlyniad",
         clear: "Clirio hidlwyr",
       };
 ---
 
-<div class="py-10">
-  <!-- Page intro -->
-  <div class="mb-10">
-    <p class="text-xs font-semibold uppercase tracking-widest text-blue-700 mb-2">
-      {locale === "en" ? "Search" : "Chwilio"}
-    </p>
-    <h1 class="text-4xl font-bold text-gray-900 mb-3">{labels.heading}</h1>
-    <p class="text-lg text-gray-600 max-w-2xl">{labels.summary}</p>
-  </div>
-
-  <!-- Search root -->
-  <div
-    class="flex flex-col lg:flex-row gap-8 items-start"
-    data-search-root
-    data-search-locale={locale}
-    data-search-labels={JSON.stringify(labels)}
-  >
-    <!-- Filters sidebar -->
-    <aside class="w-full lg:w-64 shrink-0">
-      <form class="flex flex-col gap-6" data-search-form>
-        <!-- Search input -->
-        <div class="flex flex-col gap-1.5">
-          <label class="text-sm font-semibold text-gray-700" for="pagefind-query">
-            {labels.searchLabel}
-          </label>
-          <input
-            id="pagefind-query"
-            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-            type="search"
-            name="q"
-            placeholder={labels.searchPlaceholder}
-            autocomplete="off"
-          />
-        </div>
-
-        <!-- Type filter -->
-        <div class="flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-gray-700">{labels.typeLabel}</h2>
-            <button
-              class="text-xs font-medium text-blue-700 hover:underline"
-              data-clear-filters
-              type="button"
-            >
-              {labels.clear}
+<div data-search-root data-search-locale={locale} data-search-labels={JSON.stringify(labels)}>
+  <form data-search-form role="search">
+    <div class="bg-[#f8f7f4]">
+      <div class="mx-auto flex max-w-[1440px] flex-col gap-3.5 px-4 pt-[30px] pb-7 sm:px-8">
+        <h1 class="text-4xl font-bold leading-[1.35] text-[#1b1b1b] sm:text-[42px]">{labels.heading}</h1>
+        <p class="text-[19px] leading-[1.35] text-[#514852]">{labels.summary}</p>
+        <div class="flex w-full max-w-[740px] gap-2">
+          <label class="sr-only" for="pagefind-query">{labels.searchLabel}</label>
+          <div class="relative min-w-0 flex-1">
+            <input
+              id="pagefind-query"
+              class="h-12 w-full rounded-[5px] border border-[#827584] bg-white pr-12 pl-3.5 text-base text-[#1b1b1b] [&::-webkit-search-cancel-button]:hidden"
+              type="search"
+              name="q"
+              placeholder={labels.searchPlaceholder}
+              autocomplete="off"
+            />
+            <button type="button" data-clear-query aria-label={labels.clearQuery} class="group absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-xl text-[#4d365b]" hidden>
+              <span aria-hidden="true" class="flex size-6 items-center justify-center rounded-full leading-none group-hover:bg-[#f1ebf4]">×</span>
             </button>
           </div>
-          <div class="flex flex-col gap-2" data-search-filter-group="type"></div>
+          <button class="h-12 rounded-[5px] bg-[#174b50] px-[18px] text-base font-bold text-white hover:bg-[#123d40]" type="submit">{labels.submit}</button>
         </div>
+      </div>
+    </div>
 
-        <!-- Tag filter -->
-        <div class="flex flex-col gap-3" data-tag-filter hidden>
-          <h2 class="text-sm font-semibold text-gray-700">{labels.tagLabel}</h2>
-          <div class="flex flex-col gap-2" data-search-filter-group="tag"></div>
+    <div class="mx-auto grid max-w-[1440px] items-start gap-6 px-4 pt-6 pb-9 sm:px-8 lg:grid-cols-[272px_minmax(0,1fr)]">
+      <aside class="rounded-lg border border-[#e1ded8] bg-[#f8f7f4] px-5 py-5 text-[#1b1b1b] lg:mt-5" aria-labelledby="search-filters-heading">
+        <h2 id="search-filters-heading" class="mb-3 text-[22px] font-bold leading-[1.35]">{labels.filters}</h2>
+        <fieldset>
+          <legend class="font-bold">{labels.typeLabel}</legend>
+          <div data-search-filter-group="type"></div>
+        </fieldset>
+        <fieldset class="mt-4" data-tag-filter hidden>
+          <legend class="font-bold">{labels.tagLabel}</legend>
+          <div data-search-filter-group="tag"></div>
+        </fieldset>
+      </aside>
+
+      <section class="min-w-0" aria-labelledby="search-result-count">
+        <h2 id="search-result-count" class="text-[23px] font-bold leading-[1.35] text-[#1b1b1b]" aria-live="polite" data-search-status>{labels.loading}</h2>
+        <div class="mt-3 flex flex-wrap items-center gap-3.5" data-active-filters hidden>
+          <div class="flex flex-wrap gap-2" data-filter-chips></div>
+          <button class="cursor-pointer text-sm font-bold text-[#1b1b1b] underline underline-offset-2" data-clear-filters type="button">{labels.clear}</button>
         </div>
-      </form>
-    </aside>
-
-    <!-- Results -->
-    <section class="flex-1 min-w-0">
-      <p class="text-sm text-gray-500 mb-6" data-search-status>{labels.loading}</p>
-      <div class="flex flex-col gap-4" data-search-results></div>
-    </section>
-  </div>
+        <div class="mt-3 w-fit max-w-full rounded-lg border border-[#dcd5de] px-[22px] py-6 text-[#1b1b1b]" data-no-results hidden>
+          <h3 class="text-2xl font-bold">{labels.noMatches}</h3>
+          <p class="mt-3 text-base" data-search-recovery></p>
+        </div>
+        <div class="mt-3 flex flex-col gap-4 [&_mark]:rounded-xs [&_mark]:bg-[#e5e8ab] [&_mark]:text-inherit" data-search-results></div>
+      </section>
+    </div>
+  </form>
 </div>
 
 <script is:inline>
@@ -132,6 +141,11 @@ const labels =
     const resultsNode = root.querySelector("[data-search-results]");
     const statusNode = root.querySelector("[data-search-status]");
     const clearButton = root.querySelector("[data-clear-filters]");
+    const clearQuery = root.querySelector("[data-clear-query]");
+    const activeFilterRow = root.querySelector("[data-active-filters]");
+    const chips = root.querySelector("[data-filter-chips]");
+    const noResults = root.querySelector("[data-no-results]");
+    const recovery = root.querySelector("[data-search-recovery]");
     const typeContainer = root.querySelector('[data-search-filter-group="type"]');
     const tagContainer = root.querySelector('[data-search-filter-group="tag"]');
     const tagGroup = root.querySelector("[data-tag-filter]");
@@ -163,35 +177,72 @@ const labels =
       return Array.from(activeFilters[name]).sort();
     }
 
+    const typeLabels = root.dataset.searchLocale === "cy"
+      ? { dataset: "Set ddata", exhibition: "Arddangosfa", page: "Tudalen", homepage: "Tudalen" }
+      : { dataset: "Dataset", exhibition: "Exhibition", page: "Page", homepage: "Page" };
+
     function buildFilterMarkup(container, name, values) {
       if (!container) return;
-      container.innerHTML = "";
-      const typeLabels = {
-        dataset: root.dataset.searchLocale === "cy" ? "Set ddata" : "Dataset",
-        exhibition: root.dataset.searchLocale === "cy" ? "Arddangosfa" : "Exhibition",
-        page: root.dataset.searchLocale === "cy" ? "Tudalen" : "Page",
-        homepage: root.dataset.searchLocale === "cy" ? "Tudalen" : "Page",
-      };
-      for (const value of values) {
-        const id = `${name}-${value}`;
-        const checked = activeFilters[name].has(value);
-        const label = document.createElement("label");
-        label.className = "flex items-center gap-2.5 cursor-pointer group";
-        label.innerHTML = `
-          <input
-            type="checkbox"
-            name="${name}"
-            value="${value}"
-            ${checked ? "checked" : ""}
-            id="${id}"
-            class="w-4 h-4 rounded border-gray-300 text-blue-600 accent-blue-600 cursor-pointer"
-          />
-          <span class="text-sm text-gray-700 group-hover:text-gray-900">
-            ${name === "type" ? (typeLabels[value] || value) : value}
-          </span>
-        `;
-        container.appendChild(label);
+      const selected = values.filter((value) => activeFilters[name].has(value));
+      const ordered = [...selected, ...values.filter((value) => !activeFilters[name].has(value))];
+      const visibleCount = name === "tag" ? Math.max(6, selected.length) : values.length;
+      const extras = document.createElement("details");
+      if (ordered.length > visibleCount) {
+        extras.className = "group";
+        const summary = document.createElement("summary");
+        summary.className = "cursor-pointer list-none py-1 text-sm font-bold hover:underline [&::-webkit-details-marker]:hidden";
+        const more = labels.allTags.replace("{count}", values.length);
+        summary.textContent = more;
+        extras.addEventListener("toggle", () => {
+          summary.textContent = extras.open ? labels.fewerTags : more;
+        });
+        extras.append(summary);
       }
+
+      for (const [index, value] of ordered.entries()) {
+        const label = document.createElement("label");
+        label.className = "flex min-h-[30px] cursor-pointer items-center gap-[9px] text-[15px]";
+        const checkbox = document.createElement("input");
+        checkbox.className = "size-[17px] shrink-0 accent-[#174b50]";
+        checkbox.type = "checkbox";
+        checkbox.name = name;
+        checkbox.value = value;
+        checkbox.checked = activeFilters[name].has(value);
+        label.append(checkbox, name === "type" ? typeLabels[value] || value : value);
+        (index < visibleCount ? container : extras).append(label);
+      }
+      if (ordered.length > visibleCount) container.append(extras);
+    }
+
+    function renderActiveFilters() {
+      chips.replaceChildren();
+      for (const name of ["type", "tag"]) {
+        for (const value of activeFilters[name]) {
+          const label = name === "type" ? typeLabels[value] || value : value;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "filter-pill";
+          const remove = document.createElement("span");
+          remove.className = "filter-pill-remove";
+          remove.setAttribute("aria-hidden", "true");
+          remove.textContent = "×";
+          chip.append(label, remove);
+          chip.setAttribute("aria-label", `${labels.remove} ${label}`);
+          chip.addEventListener("click", () => {
+            activeFilters[name].delete(value);
+            for (const checkbox of form.querySelectorAll('input[type="checkbox"]')) {
+              if (checkbox.name === name && checkbox.value === value) {
+                checkbox.checked = false;
+                checkbox.focus();
+                break;
+              }
+            }
+            runSearch();
+          });
+          chips.append(chip);
+        }
+      }
+      activeFilterRow.hidden = chips.childElementCount === 0;
     }
 
     function collectFilters() {
@@ -211,56 +262,25 @@ const labels =
       });
     }
 
-    function renderResults(items) {
-      if (!resultsNode || !statusNode) return;
-      resultsNode.innerHTML = "";
-
-      if (items.length === 0) {
-        statusNode.textContent = labels.noResults;
-        return;
-      }
-
-      statusNode.textContent = `${items.length} ${labels.results}`;
-
-      const typeLabels = {
-        dataset: root.dataset.searchLocale === "cy" ? "Set ddata" : "Dataset",
-        exhibition: root.dataset.searchLocale === "cy" ? "Arddangosfa" : "Exhibition",
-        page: root.dataset.searchLocale === "cy" ? "Tudalen" : "Page",
-        homepage: root.dataset.searchLocale === "cy" ? "Tudalen" : "Page",
-      };
-      const sectionLabels = {
-        home: root.dataset.searchLocale === "cy" ? "Hafan" : "Home",
-        data: root.dataset.searchLocale === "cy" ? "Data" : "Data",
-        exhibitions: root.dataset.searchLocale === "cy" ? "Arddangosfeydd" : "Exhibitions",
-        "using-the-data":
-          root.dataset.searchLocale === "cy" ? "Defnyddio'r Data" : "Using the Data",
-        "policies-governance":
-          root.dataset.searchLocale === "cy" ? "Polisiau a Llywodraethu" : "Policies & Governance",
-        "case-studies":
-          root.dataset.searchLocale === "cy" ? "Astudiaethau Achos" : "Case Studies",
-        "help-support":
-          root.dataset.searchLocale === "cy" ? "Cymorth a Chefnogaeth" : "Help & Support",
-        about: root.dataset.searchLocale === "cy" ? "Amdanom ni" : "About",
-        search: root.dataset.searchLocale === "cy" ? "Chwilio" : "Search",
-      };
+    function renderResults(items, query) {
+      resultsNode.replaceChildren();
+      const count = `${items.length} ${items.length === 1 ? labels.result : labels.results}`;
+      statusNode.textContent = query ? `${count} ${labels.forQuery} “${query}”` : count;
+      noResults.hidden = items.length > 0;
+      recovery.textContent = activeFilterRow.hidden ? labels.recovery : labels.recoveryFiltered;
 
       for (const item of items) {
         const typePart = typeLabels[item.meta.type] || item.meta.type || "";
-        const sectionPart = item.meta.section
-          ? ` · ${sectionLabels[item.meta.section] || item.meta.section}`
-          : "";
 
         const article = document.createElement("article");
         article.className =
-          "group rounded-xl border border-gray-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-gray-300 transition-all";
+          "flex min-h-[148px] flex-col items-start gap-[7px] rounded-[7px] border border-[#c7bfb8] bg-white px-5 py-[15px] text-[#1b1b1b]";
         article.innerHTML = `
-          <p class="text-xs font-semibold uppercase tracking-wide text-blue-600 mb-1">
-            ${typePart}${sectionPart}
-          </p>
-          <h2 class="text-base font-bold text-gray-900 mb-1.5">
+          ${typePart ? `<p class="inline-flex min-h-[25px] items-center rounded-[4px] bg-[#f3f1ee] px-2 text-xs font-bold uppercase leading-[1.35]">${typePart}</p>` : ""}
+          <h2 class="text-[23px] font-bold leading-[1.35]">
             <a href="${item.url}" class="hover:underline">${item.meta.title || item.url}</a>
           </h2>
-          <p class="text-sm text-gray-600 leading-relaxed line-clamp-3">
+          <p class="line-clamp-3 text-base leading-[1.35]">
             ${item.excerpt || item.meta.summary || ""}
           </p>
         `;
@@ -268,11 +288,15 @@ const labels =
       }
     }
 
+    let searchVersion = 0;
     async function runSearch() {
       if (!pagefind || !statusNode) return;
       const query = input?.value?.trim() || "";
       const filters = collectFilters();
+      const version = ++searchVersion;
       updateUrl(query);
+      renderActiveFilters();
+      noResults.hidden = true;
       statusNode.textContent = labels.loading;
 
       const search = await pagefind.search(query || null, { filters });
@@ -286,11 +310,19 @@ const labels =
           };
         }),
       );
-      renderResults(sortResults(loaded));
+      if (version === searchVersion) renderResults(sortResults(loaded), query);
     }
 
     async function init() {
       syncFromUrl();
+      clearQuery.hidden = !input.value;
+      clearQuery.addEventListener("click", () => {
+        input.value = "";
+        clearQuery.hidden = true;
+        input.focus();
+        window.clearTimeout(input._pagefindTimer);
+        runSearch();
+      });
 
       try {
         pagefind = await import("/pagefind/pagefind.js");
@@ -326,6 +358,7 @@ const labels =
       });
 
       input?.addEventListener("input", () => {
+        clearQuery.hidden = !input.value;
         window.clearTimeout(input._pagefindTimer);
         input._pagefindTimer = window.setTimeout(runSearch, 200);
       });

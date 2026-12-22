@@ -3,7 +3,7 @@ import ListingCard from "../../../components/ListingCard.astro";
 import SearchForm from "../../../components/SearchForm.astro";
 import Layout from "../../../layouts/Layout.astro";
 import { getDataCards } from "../../../lib/data-cards";
-import { getLocalizedString, LOCALES, type Locale } from "../../../lib/i18n";
+import { buildLocalizedPath, getLocalizedString, LOCALES, type Locale } from "../../../lib/i18n";
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({
@@ -13,66 +13,241 @@ export function getStaticPaths() {
 
 const locale = Astro.params.locale as Locale;
 const entries = await getDataCards();
-const allTags = Array.from(
-  new Set(
-    entries.flatMap((entry) =>
-      entry.tags.map((tag) => getLocalizedString(tag, locale)),
-    ),
-  ),
-).sort((left, right) => left.localeCompare(right));
+const datasets = entries.map((entry) => ({
+  entry,
+  tags: entry.tags.map((tag) => getLocalizedString(tag, locale)),
+}));
+const allTags = [...new Set(datasets.flatMap(({ tags }) => tags))]
+  .sort((left, right) => left.localeCompare(right));
+const browseHref = buildLocalizedPath(locale, "data");
+const title = locale === "en" ? "Browse all datasets" : "Pori’r holl setiau data";
+const description = locale === "en"
+  ? "Explore datasets from the National Library of Wales, from historic newspapers to shipping records."
+  : "Archwiliwch setiau data o Lyfrgell Genedlaethol Cymru, o bapurau newydd hanesyddol i gofnodion llongau.";
+const singular = locale === "cy" ? "set ddata" : "dataset";
+const plural = locale === "cy" ? "setiau data" : "datasets";
 ---
 
 <Layout
   locale={locale}
-  title={locale === "en" ? "Browse all data" : "Pori'r holl ddata"}
-  description={
-    locale === "en"
-      ? "Explore dataset cards with structured metadata, access details, and reuse guidance."
-      : "Archwiliwch gardiau setiau data gyda metadata strwythuredig, manylion mynediad, a chanllawiau ailddefnyddio."
-  }
+  title={title}
+  description={description}
   pageType="page"
   section="data"
   tags={allTags}
+  bleed
 >
-  <section class="py-12 bg-gray-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600 mb-2">{locale === "en" ? "Data collections" : "Casgliadau data"}</p>
-      <h1 class="text-4xl font-bold text-gray-900 mb-4">{locale === "en" ? "Browse all data" : "Pori'r holl ddata"}</h1>
-      <p class="text-lg text-gray-600 max-w-3xl mb-8">
-        {locale === "en"
-          ? "Each data card combines lightweight metadata with a fuller editorial markdown record in English and Welsh."
-          : "Mae pob cerdyn data yn cyfuno metadata ysgafn â chofnod golygyddol markdown llawnach yn Saesneg ac yn Gymraeg."}
-      </p>
-      <div class="bg-white rounded-xl shadow-sm p-6">
-        <SearchForm locale={locale} />
+  <section class="bg-[#f8f7f4]">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-3.5 px-4 pt-7 pb-6 text-[#1b1b1b] sm:px-8">
+      <h1 class="text-4xl font-bold leading-[1.35] sm:text-[42px]">{title}</h1>
+      <p class="text-[19px] leading-[1.35]">{description}</p>
+      <div class="w-full max-w-[845px]">
+        <SearchForm
+          locale={locale}
+          variant="browse"
+          action={browseHref}
+          placeholder={locale === "en"
+            ? "Search titles, descriptions and text on dataset pages."
+            : "Chwiliwch deitlau, disgrifiadau a thestun ar dudalennau setiau data."}
+        >
+          <input type="hidden" name="tag" disabled />
+        </SearchForm>
       </div>
     </div>
   </section>
 
-  <section class="px-4 py-12 flex flex-col gap-2">
-    <div class="flex items-center justify-between">
-      <h2 class="text-lg font-bold text-gray-900">{locale === "en" ? "Browse by tag" : "Pori yn ôl tag"}</h2>
-    </div>
-    <ul class="flex flex-wrap gap-2">
-      {allTags.map((tag) => <li class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-sm font-medium">{tag}</li>)}
-    </ul>
-  </section>
+  <div data-dataset-browser class:list={[
+    "mx-auto grid max-w-[1440px] items-start gap-6 px-4 pt-6 pb-10 sm:px-8",
+    allTags.length > 0 && "lg:grid-cols-[276px_minmax(0,1fr)]",
+  ]}>
+    {allTags.length > 0 && (
+      <nav class="rounded-lg bg-[#f5f4f1] px-4 py-5" aria-labelledby="browse-by-tag">
+        <h2 class="mb-2 text-[21px] font-bold leading-[1.35] text-[#1b1b1b]" id="browse-by-tag">
+          {locale === "en" ? "Browse by tag" : "Pori yn ôl tag"}
+        </h2>
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col lg:gap-1">
+          {allTags.map((tag) => (
+            <li>
+              <a class="inline-block break-words py-1 text-[15px] leading-[1.35] text-[#4d365b] underline underline-offset-2"
+                data-browse-tag={tag} href={`${browseHref}?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
 
-  <section class="mb-8">
-    <div class="grid grid-cols-3 gap-4">
-      {
-        entries.map((entry) => (
-          <ListingCard
-            locale={locale}
-            href={`/${locale}/data/${entry.slug}`}
-            title={entry.title}
-            summary={entry.description ?? entry.title}
-            eyebrow={{ en: "Dataset", cy: "Set ddata" }}
-            accent={entry.accent}
-            tags={entry.tags}
-          />
-        ))
-      }
-    </div>
-  </section>
+    <section class="min-w-0" aria-labelledby="dataset-count">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="dataset-count" aria-live="polite" data-singular={singular} data-plural={plural} data-query-label={locale === "cy" ? "ar gyfer" : "for"} class="text-[23px] font-bold leading-[1.35] text-[#1b1b1b]">{entries.length} {entries.length === 1 ? singular : plural}</h2>
+        <a class="inline-flex min-h-[42px] items-center text-[15px] font-bold text-[#4d365b] underline underline-offset-2" data-broaden-search href={buildLocalizedPath(locale, "search")}>
+          {locale === "en" ? "Broaden to site search" : "Ehangu i chwilio’r wefan"}
+        </a>
+      </div>
+      <a
+        href={browseHref}
+        data-clear-tag
+        data-remove-label={locale === "cy" ? "Tynnu’r tag" : "Remove tag"}
+        class="filter-pill mb-4"
+        hidden
+      >
+        <span data-active-tag></span>
+        <span class="filter-pill-remove" aria-hidden="true">×</span>
+      </a>
+      <p data-no-datasets hidden>{locale === "en" ? "No datasets match your search." : "Nid oes setiau data sy’n cyfateb i’ch chwiliad."}</p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {
+          datasets.map(({ entry, tags }) => (
+            <div class="contents" data-dataset-tags={JSON.stringify(tags)}>
+              <ListingCard
+                locale={locale}
+                href={`/${locale}/data/${entry.slug}`}
+                title={entry.title}
+                summary={{
+                  en: entry.description?.en || entry.title.en,
+                  cy: entry.description?.cy || entry.title.cy,
+                }}
+                coverImage={entry.coverImage?.url}
+                license={entry.license}
+                eyebrow={{ en: "Dataset", cy: "Set ddata" }}
+                accent={entry.accent}
+                tags={entry.tags}
+                variant="dataset"
+              >
+                <div slot="match-context" data-match-context hidden class="rounded-[5px] bg-[#f1ebf4] px-[10px] py-2 text-[15px] leading-[1.35] text-[#3d3043]"></div>
+              </ListingCard>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
 </Layout>
+
+<script>
+  const browser = document.querySelector("[data-dataset-browser]");
+  const tagLinks = browser?.querySelectorAll<HTMLAnchorElement>("[data-browse-tag]");
+  const count = browser?.querySelector<HTMLElement>("#dataset-count");
+  const clear = browser?.querySelector<HTMLAnchorElement>("[data-clear-tag]");
+  const label = clear?.querySelector("[data-active-tag]");
+  const params = new URLSearchParams(location.search);
+  const query = params.get("q")?.trim() ?? "";
+  const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const escapedWords = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const matches = escapedWords.length
+    ? new RegExp(`(${escapedWords.join("|")})`, "giu")
+    : null;
+
+  const cardTextFields = ".card-description h3 a, .card-description p, .card-tags li";
+
+  function highlightMatches(fields: Element[], pattern: RegExp) {
+    for (const field of fields) {
+      const parts = field.textContent?.split(pattern);
+      if (!parts || parts.length === 1) continue;
+
+      field.replaceChildren(...parts.map((part, index) => {
+        if (index % 2 === 0) return document.createTextNode(part);
+        const mark = document.createElement("mark");
+        mark.className = "rounded-xs bg-[#e5e8ab] text-inherit";
+        mark.textContent = part;
+        return mark;
+      }));
+    }
+  }
+
+  async function getDatasetExcerpts(query: string) {
+    const excerpts = new Map<string, string>();
+    if (!query) return excerpts;
+
+    try {
+      const indexUrl = "/pagefind/pagefind.js";
+      const pagefind = await import(/* @vite-ignore */ indexUrl);
+      const { results } = await pagefind.search(query, { filters: { type: "dataset" } });
+      const resultsData: { url: string; excerpt?: string }[] = await Promise.all(
+        results.map((result: { data: () => Promise<{ url: string; excerpt?: string }> }) => result.data()),
+      );
+      const parser = new DOMParser();
+      for (const { url, excerpt } of resultsData) {
+        if (!excerpt) continue;
+        const path = new URL(url, location.origin).pathname.replace(/\/$/, "");
+        const text = parser.parseFromString(excerpt, "text/html").body.textContent?.trim();
+        if (text) excerpts.set(path, text);
+      }
+    } catch {
+      // Card text remains searchable before a published index is available.
+    }
+    return excerpts;
+  }
+
+  const selected = Array.from(tagLinks ?? []).find((link) => link.dataset.browseTag === params.get("tag"));
+  const tag = selected?.dataset.browseTag;
+  const input = document.querySelector<HTMLInputElement>("#search-browse");
+  const tagInput = input?.form?.querySelector<HTMLInputElement>('input[name="tag"]');
+  const empty = browser?.querySelector<HTMLElement>("[data-no-datasets]");
+  const broaden = browser?.querySelector<HTMLAnchorElement>("[data-broaden-search]");
+
+  const clearSearch = input?.form?.querySelector<HTMLButtonElement>("[data-clear-search]");
+  if (input && clearSearch) {
+    input.value = query;
+    const updateClearButton = () => {
+      clearSearch.hidden = !query && !input.value;
+    };
+    updateClearButton();
+    input.addEventListener("input", updateClearButton);
+    clearSearch.addEventListener("click", () => {
+      if (query) {
+        const url = new URL(location.href);
+        url.searchParams.delete("q");
+        location.assign(url);
+      } else {
+        input.value = "";
+        updateClearButton();
+        input.focus();
+      }
+    });
+  }
+
+  for (const link of [...(tagLinks ?? []), clear, broaden]) {
+    if (!link) continue;
+    const url = new URL(link.href);
+    if (query) url.searchParams.set("q", query);
+    if (link === broaden && tag) url.searchParams.set("tag", tag);
+    link.href = url.href;
+  }
+
+  if (tag && selected && clear && label && tagInput) {
+    tagInput.value = tag;
+    tagInput.disabled = false;
+    selected.setAttribute("aria-current", "true");
+    selected.classList.add("font-bold");
+    label.textContent = tag;
+    clear.setAttribute("aria-label", `${clear.dataset.removeLabel} ${tag}`);
+    clear.hidden = false;
+  }
+
+  if (browser && count && empty && (tag || query)) {
+    const excerpts = await getDatasetExcerpts(query);
+    let visible = 0;
+    for (const card of browser.querySelectorAll<HTMLElement>("[data-dataset-tags]")) {
+      const tags: string[] = JSON.parse(card.dataset.datasetTags ?? "[]");
+      const fields = Array.from(card.querySelectorAll(cardTextFields));
+      const text = fields.map((field) => field.textContent).join(" ").toLocaleLowerCase();
+      const matchesCard = words.every((word) => text.includes(word));
+      const path = card.querySelector<HTMLAnchorElement>("h3 a")?.pathname.replace(/\/$/, "");
+      const excerpt = path ? excerpts.get(path) : undefined;
+      card.hidden = (tag !== undefined && !tags.includes(tag)) || (!matchesCard && !excerpt);
+      if (card.hidden) continue;
+
+      visible++;
+      const context = card.querySelector<HTMLElement>("[data-match-context]");
+      if (!matchesCard && context && excerpt) {
+        context.textContent = excerpt;
+        context.hidden = false;
+        fields.push(context);
+      }
+      if (matches) highlightMatches(fields, matches);
+    }
+    const countLabel = `${visible} ${visible === 1 ? count.dataset.singular : count.dataset.plural}`;
+    count.textContent = query ? `${countLabel} ${count.dataset.queryLabel} “${query}”` : countLabel;
+    empty.hidden = visible !== 0;
+  }
+</script>
