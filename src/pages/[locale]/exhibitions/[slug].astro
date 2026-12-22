@@ -1,8 +1,10 @@
 ---
 import { getCollection, render } from "astro:content";
-import PageHero from "../../../components/PageHero.astro";
+import { proseComponents } from "../../../components/markdown/mdx";
 import Layout from "../../../layouts/Layout.astro";
-import { getLocalizedString, LOCALES, type Locale } from "../../../lib/i18n";
+import { getDataCards } from "../../../lib/data-cards";
+import { getExhibitionImage } from "../../../lib/exhibition-image.server";
+import { buildLocalizedPath, getLocalizedString, LOCALES, type Locale } from "../../../lib/i18n";
 
 export async function getStaticPaths() {
   const exhibitions = await getCollection("exhibitions");
@@ -23,10 +25,18 @@ const { entry, locale } = Astro.props as {
 const { Content } = await render(entry);
 const title = getLocalizedString(entry.data.title, locale);
 const description = getLocalizedString(entry.data.summary, locale);
+const heroImage = await getExhibitionImage(entry, 1440);
 const tags = (entry.data.tags || []).map((tag) =>
   getLocalizedString(tag, locale),
 );
-const hasBody = (entry.body || "").trim().length > 0;
+const hasBody = Boolean(entry.body?.trim());
+const en = locale === "en";
+const { externalLinks = [], manifestUrl, relatedDatasets = [] } = entry.data;
+const cards = relatedDatasets.length ? await getDataCards() : [];
+const related = relatedDatasets.map((slug) => ({
+  slug,
+  card: cards.find((card) => card.slug === slug),
+}));
 
 function localizeInternalHref(href: string) {
   if (href.startsWith("/en/")) {
@@ -37,115 +47,92 @@ function localizeInternalHref(href: string) {
 }
 ---
 
-<Layout locale={locale} title={title} description={description} pageType="exhibition" section="exhibitions" tags={tags}>
-  <PageHero
-    compact
-    backHref={`/${locale}/exhibitions`}
-    backLabel={locale === "en" ? "Back to exhibitions" : "Yn ôl i'r arddangosfeydd"}
-    eyebrow={getLocalizedString(entry.data.theme, locale)}
-    heading={title}
-    summary={description}
-  />
+<Layout {locale} {title} {description} pageType="exhibition" section="exhibitions" {tags} bleed>
+  <div class="mx-auto max-w-[1440px] px-4 pt-8 pb-5 sm:px-8 sm:pt-[38px] sm:pb-[22px]">
+    <a class="text-sm font-bold underline underline-offset-4 hover:text-brand" href={buildLocalizedPath(locale, "exhibitions")}>
+      <span aria-hidden="true">‹</span>
+      {en ? "Back to Exhibitions" : "Yn ôl i’r arddangosfeydd"}
+    </a>
+  </div>
 
-  <div class="site-width px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8 pb-16">
+  <div class="relative flex min-h-[240px] items-center overflow-hidden bg-[#314158] py-8 text-white sm:min-h-[326px]">
+    {heroImage && <img class="absolute inset-0 size-full object-cover object-[center_8%]" src={heroImage} alt="" fetchpriority="high" />}
+    <div class:list={["relative w-full", heroImage && "exhibition-hero-panel py-8"]}>
+      <div class="relative mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:pl-[min(14vw,200px)]">
+        <h1 class="max-w-[728px] text-4xl font-bold leading-[1.1] sm:text-[49px]">{title}</h1>
+        <p class="mt-3.5 max-w-[660px] text-[20px] leading-[1.45]">{description}</p>
+      </div>
+    </div>
+  </div>
 
-    <!-- Main content -->
-    <main class="lg:col-span-2 flex flex-col gap-8">
-      <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <p class="text-xs font-semibold uppercase tracking-widest text-blue-700 mb-1">
-          {locale === "en" ? "Theme" : "Thema"}
-        </p>
-        <h2 class="text-xl font-bold text-gray-900 mb-3">
-          {getLocalizedString(entry.data.theme, locale)}
-        </h2>
-        <p class="text-gray-600 leading-relaxed">{description}</p>
-        {tags.length > 0 && (
-          <ul class="flex flex-wrap gap-2 mt-4" aria-label={locale === "en" ? "Tags" : "Tagiau"}>
-            {tags.map((tag) => (
-              <li class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium">{tag}</li>
+  {(hasBody || related.length > 0 || externalLinks.length > 0 || manifestUrl) && (
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 pt-12 pb-14 sm:px-8 sm:pt-20">
+      {hasBody && (
+        <div class="prose max-w-[800px] text-[19px] leading-[1.35] text-[#1b1b1b] prose-headings:text-inherit prose-h2:text-[32px] prose-h2:leading-[1.35] prose-a:text-brand">
+          <Content components={proseComponents} />
+        </div>
+      )}
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-datasets" class="max-w-[800px]">
+          <h2 id="related-datasets" class="mb-3.5 text-[32px] font-bold leading-[1.35]">
+            {en ? "Related datasets" : "Setiau data cysylltiedig"}
+          </h2>
+          <ul class="flex flex-col gap-3.5">
+            {related.map(({ slug, card }) => (
+              <li>
+                <a class="text-[22px] font-bold text-brand underline underline-offset-4 hover:text-brand-hover"
+                  href={buildLocalizedPath(locale, `data/${slug}`)}>
+                  {getLocalizedString(card?.title, locale, slug)}
+                </a>
+                {card?.description && (
+                  <p class="mt-3.5 text-[19px] leading-[1.35]">{getLocalizedString(card.description, locale)}</p>
+                )}
+              </li>
             ))}
           </ul>
-        )}
-      </article>
-
-      {hasBody && (
-        <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <div class="prose prose-lg prose-slate max-w-none
-            prose-headings:font-bold prose-headings:text-gray-900
-            prose-a:text-blue-700 prose-a:no-underline hover:prose-a:underline
-            prose-code:bg-gray-100 prose-code:rounded prose-code:px-1
-            prose-pre:bg-gray-900 prose-pre:text-gray-100">
-            <Content />
-          </div>
-        </article>
+        </section>
       )}
-    </main>
 
-    <!-- Sidebar -->
-    <aside class="lg:col-span-1 flex flex-col gap-6">
-      {entry.data.externalLinks && (
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-6">
-          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700 mb-1">
-            {locale === "en" ? "Links" : "Dolenni"}
-          </p>
-          <h2 class="text-lg font-bold text-gray-900 mb-4">
-            {locale === "en" ? "Relevant links" : "Dolenni perthnasol"}
+      {(externalLinks.length > 0 || manifestUrl) && (
+        <section aria-labelledby="exhibition-links" class="max-w-[800px]">
+          <h2 id="exhibition-links" class="mb-3.5 text-[32px] font-bold leading-[1.35]">
+            {en ? "Relevant links" : "Dolenni perthnasol"}
           </h2>
-          <ul class="flex flex-col gap-2">
-            {entry.data.externalLinks.map((link) => (
+          <ul class="flex flex-col gap-2 text-[19px]">
+            {externalLinks.map((link) => (
               <li>
-                <a
-                  class="text-blue-700 hover:underline text-sm"
-                  href={localizeInternalHref(link.href)}
-                >
+                <a class="font-bold text-brand underline underline-offset-4 hover:text-brand-hover" href={localizeInternalHref(link.href)}>
                   {getLocalizedString(link.label, locale)}
                 </a>
               </li>
             ))}
-          </ul>
-        </div>
-      )}
-
-      {entry.data.relatedDatasets && (
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-6">
-          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700 mb-1">
-            {locale === "en" ? "Data" : "Data"}
-          </p>
-          <h2 class="text-lg font-bold text-gray-900 mb-4">
-            {locale === "en" ? "Related datasets" : "Setiau data cysylltiedig"}
-          </h2>
-          <ul class="flex flex-col gap-2">
-            {entry.data.relatedDatasets.map((slug) => (
+            {manifestUrl && (
               <li>
-                <a
-                  class="text-blue-700 hover:underline text-sm"
-                  href={`/${locale}/data/${slug}`}
-                >
-                  {slug}
+                <a class="font-bold text-brand underline underline-offset-4 hover:text-brand-hover" href={manifestUrl}>
+                  {en ? "Open IIIF manifest" : "Agor y maniffest IIIF"}
                 </a>
               </li>
-            ))}
+            )}
           </ul>
-        </div>
+        </section>
       )}
-
-      {entry.data.manifestUrl && (
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-6">
-          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700 mb-1">
-            IIIF
-          </p>
-          <h2 class="text-lg font-bold text-gray-900 mb-4">
-            {locale === "en" ? "Manifest" : "Maniffest"}
-          </h2>
-          <a
-            class="inline-block bg-blue-800 text-white px-4 py-2 rounded-sm text-sm font-medium hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600 ring-offset-1 transition-colors"
-            href={entry.data.manifestUrl}
-          >
-            {locale === "en" ? "Open IIIF manifest" : "Agor y maniffest IIIF"}
-          </a>
-        </div>
-      )}
-    </aside>
-
-  </div>
+    </div>
+  )}
 </Layout>
+
+<style>
+  .exhibition-hero-panel::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    background: rgb(38 53 74 / 85%);
+    content: "";
+  }
+
+  @media (min-width: 1440px) {
+    .exhibition-hero-panel::before {
+      width: calc(50% + 258px);
+    }
+  }
+</style>

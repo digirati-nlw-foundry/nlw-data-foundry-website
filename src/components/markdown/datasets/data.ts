@@ -8,7 +8,6 @@ export type DatasetBlockFile = {
   filename: string;
   hasExtractedData: boolean;
   ingestedAt: string | null;
-  tableIdentifier: string | null;
   versionId: number;
 };
 
@@ -20,6 +19,7 @@ export type DatasetBlockArchivedVersion = {
 export type DatasetBlockVersionSummary = {
   fileCount: number;
   fileFormats: string[];
+  isCurrent: boolean;
   releaseDate: string | null;
   totalSizeBytes: number;
   versionId: number;
@@ -28,8 +28,20 @@ export type DatasetBlockVersionSummary = {
 export type DatasetBlockDataDictionary = {
   filename: string;
   schema: Record<string, string>;
-  tableIdentifier: string | null;
 };
+
+export type DatasetBlockTablePreview = {
+  cellCharacterLimit: number;
+  columns: string[];
+  filename: string;
+  rowCount: number | null;
+  rows: (string | null)[][];
+  totalColumns: number;
+  truncated: boolean;
+  versionId?: number;
+};
+
+export type DatasetBlockPreviewsMap = Record<string, DatasetBlockTablePreview>;
 
 export type DatasetBlockFacts = {
   action: string | null;
@@ -125,7 +137,6 @@ function toDatasetBlockFile(
     filename,
     hasExtractedData: asBoolean(value.has_extracted_data) ?? false,
     ingestedAt: asString(value.ingested_at),
-    tableIdentifier: asString(value.data_table_identifier),
     versionId: toPositiveInteger(value.version_id) ?? fallbackVersionId,
   };
 }
@@ -199,25 +210,6 @@ function getAllActiveFiles(frontmatter: DatasetBlockFrontmatter) {
   );
 }
 
-export function formatBytes(bytes: number | null) {
-  return typeof bytes === "number"
-    ? `${bytes.toLocaleString("en-GB")} bytes`
-    : "—";
-}
-
-export function formatDate(value: string | null) {
-  if (!value) {
-    return "—";
-  }
-
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-
-  return parsed.toISOString().slice(0, 10);
-}
-
 export function getDatasetFacts(
   frontmatter: DatasetBlockFrontmatter,
 ): DatasetBlockFacts {
@@ -227,7 +219,7 @@ export function getDatasetFacts(
   return {
     action: asString(frontmatter.action),
     datasetId: asString(frontmatter.dataset_id),
-    description: asString(frontmatter.description),
+    description: asString(frontmatter.shortDescription) ?? asString(frontmatter.description),
     fileFormats:
       frontmatterFormats.length > 0
         ? frontmatterFormats
@@ -242,7 +234,8 @@ export function getDatasetFacts(
     license: asString(frontmatter.license),
     targetVersion: getTargetVersion(frontmatter),
     title: asString(frontmatter.title),
-    totalFileCount: asNumber(frontmatter.total_file_count) ?? activeFiles.length,
+    totalFileCount:
+      asNumber(frontmatter.total_file_count) ?? activeFiles.length,
     totalSizeBytes:
       asNumber(frontmatter.total_size_bytes) ??
       activeFiles.reduce((total, file) => total + (file.fileSizeBytes ?? 0), 0),
@@ -305,6 +298,7 @@ export function getVersionHistory(
       return {
         fileCount: files.length,
         fileFormats,
+        isCurrent: versionId === current.versionId,
         releaseDate,
         totalSizeBytes,
         versionId,
@@ -321,9 +315,32 @@ export function getDataDictionaries(
     .map((file) => ({
       filename: file.filename,
       schema: file.extractedSchema ?? {},
-      tableIdentifier: file.tableIdentifier,
     }))
     .filter((entry) => Object.keys(entry.schema).length > 0);
+}
+
+export function getDataPreviews(
+  frontmatter: DatasetBlockFrontmatter,
+  previews?: DatasetBlockPreviewsMap,
+): DatasetBlockTablePreview[] {
+  if (!previews) {
+    return [];
+  }
+
+  const isNonEmpty = (
+    entry: DatasetBlockTablePreview | undefined,
+  ): entry is DatasetBlockTablePreview =>
+    Boolean(entry && entry.columns.length > 0 && entry.rows.length > 0);
+
+  const currentFiles = getCurrentFiles(frontmatter);
+  if (currentFiles.length > 0) {
+    return currentFiles
+      .filter((file) => file.hasExtractedData)
+      .map((file) => previews[file.filename])
+      .filter(isNonEmpty);
+  }
+
+  return Object.values(previews).filter(isNonEmpty);
 }
 
 export function getDatasetRights(

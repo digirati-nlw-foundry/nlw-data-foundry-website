@@ -1,0 +1,19 @@
+---
+import type { Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  links: { href: string; label: string }[];
+}
+
+const { locale, links } = Astro.props;
+---
+
+<nav class="p-4 text-[#1b1b1b] lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto" aria-labelledby="page-contents-heading" data-pagefind-ignore>
+  <h2 id="page-contents-heading" class="mb-2 font-bold">{locale === "en" ? "On this page" : "Ar y dudalen hon"}</h2>
+  <ul class="space-y-1 text-sm">
+    {links.map(({ href, label }) => (
+      <li><a class="underline underline-offset-2" href={href}>{label}</a></li>
+    ))}
+  </ul>
+</nav>

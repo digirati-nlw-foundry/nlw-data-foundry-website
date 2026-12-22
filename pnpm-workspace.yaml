@@ -1,3 +1,5 @@
+verifyDepsBeforeRun: false
 allowBuilds:
   esbuild: true
   sharp: true
+  '@parcel/watcher': true

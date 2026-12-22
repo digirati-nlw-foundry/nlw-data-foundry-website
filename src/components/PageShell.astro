@@ -1,17 +1,34 @@
 ---
 import type { Locale } from "../lib/i18n";
-import { getLocalizedString } from "../lib/i18n";
-import type { SitePage } from "../lib/pages";
+import { buildLocalizedPath, getLocalizedString } from "../lib/i18n";
+import { getPages, type SitePage } from "../lib/pages";
+import { proseComponents } from "./markdown/mdx";
+import OnThisPage from "./OnThisPage.astro";
 import PageHero from "./PageHero.astro";
 
 interface Props {
   locale: Locale;
   page: SitePage;
   Content: any;
+  headings: { depth: number; slug: string; text: string }[];
   hasBody: boolean;
 }
 
-const { locale, page, Content, hasBody } = Astro.props as Props;
+const { locale, page, Content, headings, hasBody } = Astro.props;
+const contents = headings
+  .filter(({ depth }) => depth === 2)
+  .map(({ slug, text }) => ({ href: `#${slug}`, label: text }));
+
+// Other pages in the same section, with the overview first.
+const siblings = (await getPages())
+  .filter((candidate) => candidate.section === page.section && candidate.slug !== page.slug)
+  .sort(
+    (a, b) =>
+      Number(b.slug === page.section) - Number(a.slug === page.section) ||
+      a.slug.localeCompare(b.slug),
+  );
+const hasSectionNav = siblings.length > 0;
+const hasSidebar = contents.length > 0;
 ---
 
 <PageHero
@@ -21,13 +38,34 @@ const { locale, page, Content, hasBody } = Astro.props as Props;
 />
 
 {
-  hasBody && (
-    <section class="py-12 px-4 sm:px-0">
-      <div class="max-w-4xl mx-auto">
-        <div class="prose prose-lg prose-slate max-w-none">
-          <Content />
-        </div>
+  (hasBody || hasSectionNav || hasSidebar) && (
+    <div class:list={["site-width py-10 sm:py-14", hasSidebar && "grid items-start gap-x-12 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]"]}>
+      {hasSidebar && (
+        <OnThisPage {locale} links={contents} />
+      )}
+      <div class="min-w-0 max-w-3xl">
+        {hasBody && (
+          <div class="prose prose-nlw">
+            <Content components={proseComponents} />
+          </div>
+        )}
+        {hasSectionNav && (
+          <nav class:list={[hasBody && "mt-10 border-t border-line pt-6"]} aria-labelledby="section-navigation-heading" data-pagefind-ignore>
+            <h2 id="section-navigation-heading" class="mb-3 text-xl font-bold">
+              {locale === "en" ? "More in this section" : "Mwy yn yr adran hon"}
+            </h2>
+            <ul class="space-y-2">
+              {siblings.map((sibling) => (
+                <li>
+                  <a class="text-brand underline underline-offset-2 hover:text-brand-hover" href={buildLocalizedPath(locale, sibling.slug)}>
+                    {getLocalizedString(sibling.title, locale)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
-    </section>
+    </div>
   )
 }

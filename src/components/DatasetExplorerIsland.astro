@@ -1,0 +1,42 @@
+---
+import { DatasetExplorer } from "./markdown/datasets/DatasetExplorer";
+import type { DatasetBlockFrontmatter } from "./markdown/datasets/data";
+import type { DatasetBlockLocale } from "./markdown/datasets/i18n";
+import { getDataCards } from "../lib/data-cards";
+import type { Locale } from "../lib/i18n";
+
+interface Props {
+  enableSql?: boolean;
+  frontmatter?: DatasetBlockFrontmatter;
+  language?: DatasetBlockLocale;
+}
+
+const {
+  enableSql,
+  frontmatter: propFrontmatter,
+  language: propLanguage,
+} = Astro.props;
+
+let frontmatter = propFrontmatter;
+const language: DatasetBlockLocale =
+  propLanguage ?? (Astro.params.locale === "cy" ? "cy" : "en");
+
+if (!frontmatter && Astro.params.slug) {
+  const cards = await getDataCards();
+  const card = cards.find((item) => item.slug === Astro.params.slug);
+  if (card) {
+    const localeKey: Locale = language === "cy" ? "cy" : "en";
+    const entry = card.entries[localeKey] ?? card.entries.en;
+    frontmatter = entry.data as DatasetBlockFrontmatter;
+  }
+}
+---
+
+{frontmatter ? (
+  <DatasetExplorer
+    client:visible
+    frontmatter={frontmatter}
+    language={language}
+    enableSql={enableSql}
+  />
+) : null}
