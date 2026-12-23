@@ -28,6 +28,7 @@ export const localeNames: Record<Locale, LocalizedString> = {
 export const navItems: NavItem[] = [
   { slug: "", label: { en: "Home", cy: "Hafan" } },
   { slug: "data", label: { en: "Data", cy: "Data" } },
+  { slug: "exhibitions", label: { en: "Exhibitions", cy: "Arddangosfeydd" } },
   { slug: "search", label: { en: "Search", cy: "Chwilio" } },
   {
     slug: "using-the-data",
@@ -121,6 +122,14 @@ export const legalLinks: LocalizedLink[] = [
 ];
 
 export const homeCopy = {
+  bannerHeading: {
+    en: "NLW Data",
+    cy: "Data LlGC",
+  },
+  bannerSummary: {
+    en: "Explore and download datasets from the National Library of Wales, from historic newspapers and manuscripts to shipping records.",
+    cy: "Archwiliwch a lawrlwythwch setiau data o Lyfrgell Genedlaethol Cymru, o bapurau newydd hanesyddol a llawysgrifau i gofnodion llongau.",
+  },
   eyebrow: {
     en: "National Library of Wales",
     cy: "Llyfrgell Genedlaethol Cymru",
@@ -134,20 +143,24 @@ export const homeCopy = {
     cy: "Pori cofnodion setiau data dwyieithog, gweld arddangosfeydd wedi’u curadu, a symud o ddarganfod i ddyfynnu heb adael y llwyfan.",
   },
   searchLabel: {
-    en: "Search NLW Data",
-    cy: "Chwilio Data LlGC",
+    en: "Search the Data",
+    cy: "Chwilio’r Data",
+  },
+  searchSummary: {
+    en: "Search dataset pages, exhibitions and guidance by title or keyword.",
+    cy: "Chwiliwch dudalennau setiau data, arddangosfeydd a chanllawiau yn ôl teitl neu allweddair.",
   },
   searchPlaceholder: {
-    en: "Search for a term, collection, or place",
-    cy: "Chwiliwch am derm, casgliad, neu le",
+    en: "e.g. shipping records or Peniarth",
+    cy: "e.e. cofnodion llongau neu Peniarth",
   },
   featuredDatasets: {
     en: "Featured datasets",
     cy: "Setiau data dan sylw",
   },
   featuredExhibitions: {
-    en: "Featured exhibitions",
-    cy: "Arddangosfeydd dan sylw",
+    en: "Featured case studies & exhibitions",
+    cy: "Astudiaethau achos ac arddangosfeydd dan sylw",
   },
   ctaTitle: {
     en: "Join Torf and help shape future datasets.",

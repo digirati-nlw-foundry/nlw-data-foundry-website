@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getExhibitionImage } from "../lib/exhibition-image.server";
+import { getLocalizedString, type Locale } from "../lib/i18n";
+
+interface Props {
+  entry: CollectionEntry<"exhibitions">;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const { id, data } = entry;
+const thumbnail = await getExhibitionImage(entry, 800);
+
+---
+
+<article class="relative overflow-hidden rounded-xl border border-[#c7bfb8] bg-[#314158] leading-[1.35] text-white">
+  {thumbnail && <img class="block aspect-[3/1] w-full object-cover object-top" src={thumbnail} alt="" loading="lazy" />}
+  <div class="flex flex-col gap-[7px] px-5 pt-[18px] pb-5">
+    <p class="text-xs font-bold leading-[1.35] text-[#c7bfb8]">
+      {locale === "en" ? "EXHIBITION" : "ARDDANGOSFA"}
+    </p>
+    <h3 class="text-[21px] font-bold">
+      <a class="after:absolute after:inset-0 hover:underline focus-visible:outline-white focus-visible:-outline-offset-2" href={`/${locale}/exhibitions/${id}`}>
+        {getLocalizedString(data.title, locale)}
+      </a>
+    </h3>
+    <p class="text-[15px]">{getLocalizedString(data.summary, locale)}</p>
+  </div>
+</article>

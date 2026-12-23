@@ -1,4 +1,5 @@
 ---
+import { licenseLabel } from "../lib/license-label";
 import type { Locale, LocalizedString } from "../lib/i18n";
 import { getLocalizedString } from "../lib/i18n";
 
@@ -9,7 +10,10 @@ interface Props {
   summary: LocalizedString;
   eyebrow?: LocalizedString;
   accent?: string;
+  coverImage?: string;
+  license?: string;
   tags?: LocalizedString[];
+  variant?: "dataset";
 }
 
 const {
@@ -18,32 +22,149 @@ const {
   title,
   summary,
   eyebrow,
-  accent = "var(--default-accent)",
+  coverImage,
+  license,
+  accent,
   tags = [],
+  variant,
 } = Astro.props;
+
+const tagBackground = variant === "dataset" && !coverImage && !accent ? "#f3edf5" : undefined;
+const cardAccent = accent ?? (variant === "dataset" && !coverImage ? "#4d365b" : "var(--default-accent)");
 ---
 
-<article class="bg-gray-100 p-6 flex flex-col rounded" style={`--accent:${accent};`}>
-  {eyebrow && <p class="text-sm text-black/60 uppercase">{getLocalizedString(eyebrow, locale)}</p>}
-  <div class="listing-card__art" aria-hidden="true"></div>
-  <div class="flex-1">
-    <h3 class="text-xl hover:underline font-bold text-(--accent)"><a href={href}>{getLocalizedString(title, locale)}</a></h3>
-    <p class="mb-4">{getLocalizedString(summary, locale)}</p>
+<article
+  class:list={[
+    "group relative flex flex-col border bg-white",
+    variant === "dataset"
+      ? "dataset-card rounded-[7px] border-[#c7bfb8]"
+      : "rounded-md border-slate-200 border-t-4 border-t-(--accent) p-6 transition-shadow hover:shadow-md",
+  ]}
+  style={{ "--accent": cardAccent, "--tag-background": tagBackground }}
+>
+  <div class="card-copy">
+    {eyebrow && <p class="card-label eyebrow mb-2">{getLocalizedString(eyebrow, locale)}</p>}
+    <div class="card-description flex-1">
+      <h3 class="mb-2 text-xl font-bold leading-snug text-balance text-(--accent)">
+        <a class="after:absolute after:inset-0 after:z-10 group-hover:underline" href={href}>{getLocalizedString(title, locale)}</a>
+      </h3>
+      <p class="mb-5 line-clamp-4 text-base leading-relaxed text-slate-700">{getLocalizedString(summary, locale)}</p>
+    </div>
+
+    {variant === "dataset" && license && (
+      <p class="text-[0.8125rem] font-bold leading-[1.35] text-[#4d365b] break-words">
+        {locale === "en" ? "Licence" : "Trwydded"} · {licenseLabel(license)}
+      </p>
+    )}
+
+    {
+      tags.length > 0 && (
+        <ul class="card-tags mb-5 flex flex-wrap gap-2" aria-label={locale === "en" ? "Tags" : "Tagiau"}>
+          {tags.map((tag) => (
+            <li class="rounded-full bg-(--accent)/10 px-2.5 py-0.5 text-xs font-semibold text-(--accent)">{getLocalizedString(tag, locale)}</li>
+          ))}
+        </ul>
+      )
+    }
+    <slot name="match-context" />
   </div>
 
-  {
-    tags.length > 0 && (
-      <ul class="flex gap-2 mb-3" aria-label={locale === "en" ? "Tags" : "Tagiau"}>
-        {tags.map((tag) => (
-          <li class="bg-(--accent)/10 text-(--accent) px-2 py-1 rounded-sm">{getLocalizedString(tag, locale)}</li>
-        ))}
-      </ul>
-    )
+  {variant !== "dataset" && <p class="inline-flex items-center gap-1.5 text-sm font-semibold text-(--accent)" aria-hidden="true">
+    {locale === "en" ? "Read more" : "Darllen mwy"}
+    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+  </p>}
+  {variant === "dataset" && coverImage && (
+    <div class="dataset-image">
+      <img src={coverImage} alt="" loading="lazy" decoding="async" />
+    </div>
+  )}
+</article>
+
+<style>
+  .dataset-card {
+    min-height: 18.75rem;
   }
 
-  <div>
-    <a class="bg-(--accent) hover:bg-(--accent)/90 px-3 py-2 rounded-sm text-white inline-flex" href={href}>
-      {locale === "en" ? "Read more" : "Darllen mwy"}
-    </a>
-  </div>
-</article>
+  .dataset-card:has(.dataset-image) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 37%);
+  }
+
+  .card-copy {
+    display: contents;
+  }
+
+  .dataset-card .card-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .dataset-card .card-label {
+    margin: 0;
+    color: #50484a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
+
+  .dataset-card .card-description {
+    flex: initial;
+  }
+
+  .dataset-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.3125rem;
+    line-height: 1.35;
+    text-wrap: wrap;
+  }
+
+  .dataset-card .card-description p {
+    margin: 0;
+    color: #1b1b1b;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .dataset-card .card-tags {
+    margin: 0;
+    gap: 5px;
+  }
+
+  .dataset-card .card-tags li {
+    border-radius: 4px;
+    background-color: var(--tag-background, color-mix(in oklab, var(--accent) 10%, transparent));
+    padding: 3px 7px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .dataset-image {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .dataset-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dataset-image::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(47%, 5.375rem);
+    aspect-ratio: 1;
+    background: var(--accent);
+    opacity: 0.75;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    content: "";
+  }
+</style>

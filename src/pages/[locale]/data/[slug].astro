@@ -1,16 +1,16 @@
 ---
 import { render } from "astro:content";
+import { remoteStores } from "../../../lib/remote-stores";
+import { iiif } from "../../../lib/iiif.server";
 import DatasetFileList from "../../../components/DatasetFileList.astro";
+import DatasetExplorerIsland from "../../../components/DatasetExplorerIsland.astro";
 import DatasetHero from "../../../components/DatasetHero.astro";
 import DatasetSidebar from "../../../components/DatasetSidebar.astro";
-import ArchivedFiles from "../../../components/markdown/astro/ArchivedFiles.astro";
-import CurrentFiles from "../../../components/markdown/astro/CurrentFiles.astro";
-import DataDictionary from "../../../components/markdown/astro/DataDictionary.astro";
-import DatasetFacts from "../../../components/markdown/astro/DatasetFacts.astro";
-import RightsUsage from "../../../components/markdown/astro/RightsUsage.astro";
-import VersionHistory from "../../../components/markdown/astro/VersionHistory.astro";
-import { Provider } from "../../../context/markdown-frontmatter";
+import OnThisPage from "../../../components/OnThisPage.astro";
+import { proseComponents } from "../../../components/markdown/mdx";
 import Layout from "../../../layouts/Layout.astro";
+import { bindDatasetBlocks } from "../../../lib/dataset-blocks";
+import { loadDatasetPreviews } from "../../../lib/dataset-previews.server";
 import { getDataCards, type SiteDataCard } from "../../../lib/data-cards";
 import { getLocalizedString, LOCALES, type Locale } from "../../../lib/i18n";
 
@@ -25,22 +25,21 @@ export async function getStaticPaths() {
   );
 }
 
-const components = {
-  DatasetFacts,
-  ArchivedFiles,
-  CurrentFiles,
-  DataDictionary,
-  RightsUsage,
-  VersionHistory,
-};
-
 const { card, locale } = Astro.props as {
   card: SiteDataCard;
   locale: Locale;
 };
 
 const entry = card.entries[locale] ?? card.entries.en;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const previews = loadDatasetPreviews(card.datasetId);
+// The hero owns the page's <h1>; demote any `# Title` in the card body.
+const components = {
+  ...proseComponents,
+  ...bindDatasetBlocks(entry.data, locale, previews),
+  DatasetExplorer: DatasetExplorerIsland,
+  h1: "h2",
+};
 const title = getLocalizedString(card.title, locale);
 const description = getLocalizedString(card.description, locale);
 const tagLabels = card.tags.map((tag) => getLocalizedString(tag, locale));
@@ -50,45 +49,44 @@ const institutionLabels = card.institutions.map((institution) =>
 const hasBody = (entry.body || "").trim().length > 0;
 const datasetIdentifier = card.datasetId;
 const accent = card.accent ?? "var(--default-accent)";
-const hasFiles = card.files.active.length > 0 || card.files.archived.length > 0;
+const liveStore = remoteStores.some(store => store.id === card.datasetId);
+const iiifCollection = liveStore ? null : await iiif.getStoreCollection(card.datasetId);
+const iiifCount = iiifCollection?.items?.length || 0;
+// Older dataset cards list local downloads in their Markdown.
+const legacyFiles = Array.from(new Set(
+  Array.from((entry.body ?? "").matchAll(/\[[^\]\n]+\]\((\/downloads\/[^\s()#]+)\)/g), ([, href]) => href),
+)).map((href) => ({
+  fileName: href.split("/").pop() ?? href,
+  fileUrl: href,
+  apiLink: href,
+}));
+const activeFiles = card.files.active.filter((group) => group.files.length > 0);
+const downloadFiles = {
+  active: activeFiles.length || !legacyFiles.length ? activeFiles : [{ version: "", files: legacyFiles }],
+  archived: card.files.archived.filter((group) => group.files.length > 0),
+};
+const hasDownloads = downloadFiles.active.length > 0 || downloadFiles.archived.length > 0;
+const en = locale === "en";
+const contents = [
+  { href: "#dataset-details", label: en ? "Key details" : "Manylion allweddol" },
+  ...(hasDownloads ? [{ href: "#downloads-heading", label: en ? "Download data" : "Lawrlwytho data" }] : []),
+  ...headings.filter(({ depth }) => depth <= 2).map(({ slug, text }) => ({ href: `#${slug}`, label: text })),
+  ...(liveStore || iiifCount > 0 ? [{ href: "#dataset-iiif", label: "IIIF" }] : []),
+];
 ---
 
-<Layout locale={locale} title={title} description={description} pageType="dataset" section="data" tags={tagLabels}>
-  <Provider frontmatter={entry.data}>
-    <DatasetHero
-      locale={locale}
-      title={title}
-      description={description}
-      datasetIdentifier={datasetIdentifier}
-      tagLabels={tagLabels}
-      accent={accent}
-    />
+<Layout locale={locale} title={title} description={description} pageType="dataset" section="data" tags={tagLabels} bleed>
+  <DatasetHero
+    locale={locale}
+    title={title}
+    description={description}
+    coverImage={card.coverImage?.url}
+    coverImageHeroPosition={card.entries.en.data.coverImageHeroPosition}
+    accent={accent}
+  />
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-16" style={`--accent: ${accent};`}>
-
-      <main class="lg:col-span-2 px-2">
-        {hasBody ? (
-          <div class="prose prose-lg prose-slate max-w-none
-            prose-headings:font-bold prose-headings:text-gray-900
-            prose-a:text-(--accent) prose-a:no-underline hover:prose-a:underline
-            prose-code:bg-gray-100 prose-code:rounded prose-code:px-1
-            prose-pre:bg-gray-900 prose-pre:text-gray-100">
-            <Content components={components} />
-          </div>
-        ) : (
-          <div class="flex flex-col items-center justify-center h-full min-h-48 rounded-xl border border-dashed border-gray-200 text-gray-400 text-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M9 12h6m-3-3v6M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {locale === "en" ? "No additional content yet." : "Dim cynnwys ychwanegol eto."}
-          </div>
-        )}
-
-        {hasFiles && (
-          <DatasetFileList locale={locale} accent={accent} files={card.files} />
-        )}
-      </main>
-
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6" style={{ "--accent": accent, "--dsb-accent": "#1b1b1b" }}>
+    <div class:list={["mt-6 grid gap-6", hasDownloads && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"]}>
       <DatasetSidebar
         locale={locale}
         tagLabels={tagLabels}
@@ -101,7 +99,117 @@ const hasFiles = card.files.active.length > 0 || card.files.archived.length > 0;
         updated={card.updated}
         ingestedAt={card.ingestedAt}
       />
-
+      {hasDownloads && <DatasetFileList locale={locale} files={downloadFiles} />}
     </div>
-  </Provider>
+
+    <div class="grid items-start gap-8 py-12 lg:grid-cols-[16rem_minmax(0,990px)]">
+      <OnThisPage {locale} links={contents} />
+      <div class="min-w-0">
+        {hasBody ? (
+          <div class="dataset-prose prose prose-nlw max-w-none">
+            <Content components={components} />
+          </div>
+        ) : (
+          <p class="rounded-md border border-dashed border-slate-300 px-6 py-12 text-center text-sm text-slate-600">
+            {locale === "en" ? "No additional content yet." : "Dim cynnwys ychwanegol eto."}
+          </p>
+        )}
+
+        {(liveStore || iiifCount > 0) && (
+          <section id="dataset-iiif" class="mt-12 rounded-md border border-slate-200 p-6">
+            <h2 class="mb-2 text-xl font-bold">IIIF</h2>
+            <a class="font-medium text-[#1b1b1b] underline underline-offset-4" href={`/${locale}/iiif/stores/${encodeURIComponent(card.datasetId)}/`}>
+              {liveStore ? (locale === "cy" ? "Pori adnoddau IIIF" : "Browse IIIF resources") : locale === "cy" ? `Pori ${iiifCount} o adnoddau IIIF` : `Browse ${iiifCount} IIIF resources`}
+            </a>
+          </section>
+        )}
+      </div>
+    </div>
+  </div>
+  <template id="dataset-table-footer">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+      <span class="text-sm text-[#1b1b1b]" aria-live="polite"></span>
+      <button type="button" class="ml-auto min-h-11 cursor-pointer rounded-[5px] border border-[#174b50] bg-white px-4 text-sm font-bold text-[#174b50] hover:bg-[#174b50]/5"></button>
+    </div>
+  </template>
 </Layout>
+
+<script>
+  const visibleRows = 8;
+  const template = document.querySelector<HTMLTemplateElement>("#dataset-table-footer");
+  const welsh = document.documentElement.lang === "cy";
+
+  const relative = new Intl.RelativeTimeFormat(welsh ? "cy" : "en", { numeric: "auto" });
+  for (const time of document.querySelectorAll<HTMLTimeElement>("time[data-file-date]")) {
+    const seconds = (Date.parse(time.dateTime) - Date.now()) / 1000;
+    if (!Number.isFinite(seconds)) continue;
+    const elapsed = Math.abs(seconds);
+    time.textContent = elapsed < 60
+      ? relative.format(0, "second")
+      : elapsed < 3600
+        ? relative.format(Math.round(seconds / 60), "minute")
+        : elapsed < 86400
+          ? relative.format(Math.round(seconds / 3600), "hour")
+          : relative.format(Math.round(seconds / 86400), "day");
+  }
+
+  for (const table of document.querySelectorAll<HTMLTableElement>(".dataset-prose table")) {
+    if (table.closest(".dsb-explorer-table-wrap")) continue;
+    const rows = Array.from(table.tBodies).flatMap((body) => Array.from(body.rows));
+    const extraRows = rows.slice(visibleRows);
+    if (!extraRows.length || !template) continue;
+
+    const footer = document.importNode(template.content, true);
+    const count = footer.querySelector("span");
+    const toggle = footer.querySelector("button");
+    if (!count || !toggle) continue;
+
+    let expanded = false;
+
+    function updateTable() {
+      for (const row of extraRows) row.hidden = !expanded;
+      toggle.setAttribute("aria-expanded", String(expanded));
+      const shown = expanded ? rows.length : visibleRows;
+      count.textContent = welsh
+        ? `Yn dangos ${shown} o ${rows.length} o resi rhagolwg`
+        : `Showing ${shown} of ${rows.length} preview rows`;
+      toggle.textContent = expanded
+        ? (welsh ? "Dangos llai" : "Show fewer")
+        : (welsh
+          ? `Dangos ${extraRows.length} rhes arall`
+          : `Show ${extraRows.length} more ${extraRows.length === 1 ? "row" : "rows"}`);
+    }
+
+    updateTable();
+    toggle.addEventListener("click", () => {
+      expanded = !expanded;
+      updateTable();
+    });
+
+    const wrapper = table.closest(".table-wrap, .dsb-table-wrap") ?? table;
+    wrapper.after(footer);
+    wrapper.setAttribute("data-expandable-table", "");
+  }
+</script>
+
+<style>
+  .dataset-prose {
+    --tw-prose-links: #1b1b1b;
+  }
+
+  .dataset-prose :global([data-expandable-table]) {
+    margin-bottom: 0.75rem;
+  }
+
+  .dataset-prose :global(table :is(th, td)) {
+    padding: 1rem 1.125rem;
+  }
+
+  .dataset-prose :global(:is(.dsb-preview, .dsb-explorer-table-wrap) table :is(th, td)) {
+    padding: 0.45rem 0.75rem;
+  }
+
+  .dataset-prose :global(thead), .dataset-prose :global(tbody tr:nth-child(even)) {
+    background: #f1ebf4;
+  }
+</style>

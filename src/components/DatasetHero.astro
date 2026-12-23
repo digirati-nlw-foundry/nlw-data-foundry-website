@@ -5,69 +5,46 @@ interface Props {
   locale: Locale;
   title: string;
   description: string;
-  datasetIdentifier?: string;
-  tagLabels: string[];
   accent: string;
+  coverImage?: string;
+  coverImageHeroPosition?: number;
 }
 
-const { locale, title, description, datasetIdentifier, tagLabels, accent } =
-  Astro.props;
+const { locale, title, description, accent, coverImage, coverImageHeroPosition = 50 } = Astro.props;
 ---
 
-<div
-  class="border-b border-gray-200 py-10 mb-10"
-  style={`--accent: ${accent};`}
->
-  <a
-    href={`/${locale}/data`}
-    class="inline-flex items-center gap-1.5 text-sm font-medium text-(--accent) hover:underline mb-6"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      class="w-4 h-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-    {locale === "en" ? "Back to data" : "Yn ôl i'r data"}
+<div class="mx-auto max-w-[1440px] px-4 py-6 sm:px-10">
+  <a href={`/${locale}/data`} class="text-sm font-bold text-[#4d365b] underline underline-offset-2">
+    {locale === "en" ? "‹ Back to Data" : "‹ Yn ôl i’r data"}
   </a>
-
-  {
-    datasetIdentifier && (
-      <p class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2">
-        {datasetIdentifier}
-      </p>
-    )
-  }
-
-  <h1 class="text-4xl font-bold text-gray-900 mb-4 leading-tight">{title}</h1>
-
-  {
-    description && (
-      <p class="text-lg text-gray-600 max-w-3xl leading-relaxed">
-        {description}
-      </p>
-    )
-  }
-
-  {
-    tagLabels.length > 0 && (
-      <ul
-        class="flex flex-wrap gap-2 mt-6"
-        aria-label={locale === "en" ? "Tags" : "Tagiau"}
-      >
-        {tagLabels.map((tag) => (
-          <li class="px-3 py-1 rounded-full text-sm font-medium bg-(--accent)/10 text-(--accent)">
-            {tag}
-          </li>
-        ))}
-      </ul>
-    )
-  }
 </div>
+<section class:list={["relative flex items-center overflow-hidden", coverImage ? "min-h-[326px] py-8" : "bg-[#f8f7f4] py-8"]} style={{ "--accent": accent }}>
+  {coverImage && <img src={coverImage} alt="" class="absolute inset-0 size-full object-cover object-center lg:[object-position:center_var(--cover-hero-position)]" style={{ "--cover-hero-position": `${coverImageHeroPosition}%` }} fetchpriority="high" />}
+  <div class:list={["relative w-full", coverImage && "dataset-intro-overlay text-white"]}>
+    <div class="relative mx-auto max-w-[1440px] px-4 sm:px-10 xl:pl-[200px]">
+      <h1 class="max-w-[728px] text-4xl font-bold leading-[1.1] lg:text-[49px]">{title}</h1>
+      {description && <p class="mt-3.5 max-w-[660px] text-lg leading-[1.45] sm:text-xl">{description}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .dataset-intro-overlay {
+    padding-block: 2rem;
+  }
+
+  .dataset-intro-overlay::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    background: color-mix(in srgb, var(--accent) 76%, #18151c);
+    opacity: 0.86;
+    content: "";
+  }
+
+  @media (min-width: 1440px) {
+    .dataset-intro-overlay::before {
+      width: calc(50% + 258px);
+    }
+  }
+</style>
